@@ -1,0 +1,56 @@
+{% extends 'layout.html' %}
+{% block title %}Welcome{% endblock %}
+
+{%block content %}
+
+<!-- Header -->
+<div class="header bg-gradient-primary pt-7 pb-7 pt-lg-8 pb-lg-7">
+  <div class="container">
+    <div class="header-body text-center mb-7">
+      <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-6">
+          <h1 class="text-white">What is color of your car?</h1>
+          <p class="text-lead text-light">Detect the color of your car easily, quickly and for free.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="separator separator-bottom separator-skew zindex-100">
+    <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1" xmlns="http://www.w3.org/2000/svg">
+      <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+    </svg>
+  </div>
+</div>
+<div class="container mt--8 pb-5">
+  <!-- Page content -->
+  <div class="row justify-content-center">
+    <div class="col-lg-7 col-md-8">
+      <div class="card bg-secondary shadow border-0">
+        <div class="card-body px-lg-5 py-lg-4">
+          <div class="text-center mb-4">
+            <p>Select an image first.</p>
+          </div>
+
+          <form action="/process-image" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+              <label for="citra" class="form-control-label">Pilih citra masukan</label>
+              <input type="file" name="citra" id="citra" class="form-control">
+            </div>
+
+            <div class="form-group mb-3">
+              <label for="k_input" class="form-control-label">Masukkan nilai K</label>
+              <input class="form-control" type="text" value="5" id="k_input" name="k_input">
+            </div>
+
+            <div class="text-center">
+              <input type="submit" class="btn btn-primary my-4"></input>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{%endblock%}

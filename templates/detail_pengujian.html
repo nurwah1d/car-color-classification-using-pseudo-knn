@@ -1,0 +1,45 @@
+{% extends 'layout.html' %}
+{% block title %}Detaul Pengujian{% endblock %}
+
+
+{% block content %}
+<div class="container pt-7 pb-7 pt-lg-8">
+  <div class="card">
+    <div class="card-header border-0">
+      <div class="row align-items-center">
+        <div class="col">
+          <h3 class="mb-0">Detail Akurasi Pengujian</h3>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      {% for row in data_prediksi %}
+      <div class="row mb-4 border-bottom">
+        <div class="col-12 col-lg">
+          <img src="{{row[1]}}" class="rounded mx-auto" width="100%">
+        </div>
+        <div class="col-12 col-lg pt-0 pt-lg-2 mb-4">
+          <h3>Pengujian dengan split ratio {{row[2]}} dan <i>k</i>={{row[3]}}</h3>
+          <table>
+            <tr>
+              <td class="pr-5">Data latih</td>
+              <td>{{row[4]}}</td>
+            </tr>
+            <tr>
+              <td class="pr-5">Data uji</td>
+              <td>{{row[5]}}</td>
+            </tr>
+            <tr>
+              <td class="pr-5">Akurasi</td>
+              <td>{{row[6]}} %</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

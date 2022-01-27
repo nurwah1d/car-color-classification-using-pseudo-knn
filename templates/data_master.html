@@ -1,0 +1,92 @@
+{% extends 'layout.html' %}
+{% block title %}Data Master{% endblock %}
+
+{% block content %}
+<div class="container pt-7 pb-7 pt-lg-8">
+  <div class="card">
+    <div class="card-header border-0">
+      <div class="row align-items-center">
+        <div class="col">
+          <h3 class="mb-0">Data Estraksi Ciri</h3>
+        </div>
+        <div class="col text-right">
+          <a class="btn btn-sm btn-primary" href="#" role="button" data-toggle="dropdown" aria-haspopup="true"
+            aria-expanded="false">Select class</a>
+          <div class="dropdown-menu  dropdown-menu-right ">
+            <a href="/data-master?filter=maroon" class="dropdown-item">
+              <span class="ml-2">Maroon</span>
+            </a>
+            <a href="/data-master?filter=orange" class="dropdown-item">
+              <span class="ml-2">Orange</span>
+            </a>
+            <a href="/data-master?filter=red" class="dropdown-item">
+              <span class="ml-2">Red</span>
+            </a>
+            <a href="/data-master?filter=yellow" class="dropdown-item">
+              <span class="ml-2">Yellow</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/datatables.min.css') }}">
+    <div class="card-body">
+      <div class="table-responsive">
+        <style>
+          .text-maroon {
+            color: #7b1b2e !important;
+          }
+
+          .text-yellow {
+            color: #ffd128 !important;
+          }
+        </style>
+        <!-- Projects table -->
+        <table id="tabel-data-master" class="table align-items-center table-flush">
+          <thead class="thead-light">
+            <tr>
+              <th scope="col">Nama File</th>
+              <th scope="col">Red</th>
+              <th scope="col">Green</th>
+              <th scope="col">Blue</th>
+              <th scope="col">Hue</th>
+              <th scope="col">Saturation</th>
+              <th scope="col">Value</th>
+              <th scope="col">Label</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for citra in data_citra %}
+            <tr>
+              <th scope="row">{{citra[1]}}</th>
+              <td>{{citra[2]}}</td>
+              <td>{{citra[3]}}</td>
+              <td>{{citra[4]}}</td>
+              <td>{{citra[5]}}</td>
+              <td>{{citra[6]}}</td>
+              <td>{{citra[7]}}</td>
+              <td><i
+                  class="fas fa-circle {% if citra[8] == 'red' %}text-danger{% elif citra[8] == 'maroon' %}text-maroon{% elif citra[8] == 'orange' %}text-warning{% elif citra[8] == 'yellow' %}text-yellow{%endif%} mr-3"></i>{{citra[8]}}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
+
+{% block customJS %}
+<script src="{{ url_for('static', filename='js/datatables.min.js') }}"></script>
+<script>
+  $(document).ready(function () {
+    $('#tabel-data-master').DataTable({
+      "searching": false,
+    });
+  });
+</script>
+{% endblock %}
