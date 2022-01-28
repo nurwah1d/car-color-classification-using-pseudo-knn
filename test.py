@@ -1,7 +1,7 @@
 import os
 import matplotlib.pyplot as plt
 import seaborn as sns
-from sklearn.metrics import confusion_matrix
+from sklearn.metrics import confusion_matrix, precision_recall_fscore_support, accuracy_score
 from database_helper import DBHelper
 import numpy as np
 
@@ -31,7 +31,7 @@ db.create("tb_analisis_prediksi", [
 
 
 list_ratio = [0.7, 0.8, 0.9]
-list_k_values = [3, 5, 7, 9]
+list_k_values = [3, 5, 7]
 for ratio in list_ratio:
     for k_neighbors in list_k_values:
         KELAS = ['maroon', 'orange', 'red', 'yellow']
@@ -60,10 +60,10 @@ for ratio in list_ratio:
             data_uji_size += len(results[trainSize:])
             data_uji.extend(results[trainSize:])
 
-        print("Ratio : %s" % ratio)
-        print("Data citra size : %s" % data_size)
-        print("Data latih size : %s" % data_latih_size)
-        print("Data uji size : %s" % len(data_uji))
+        # print("Ratio : %s" % ratio)
+        # print("Data citra size : %s" % data_size)
+        # print("Data latih size : %s" % data_latih_size)
+        # print("Data uji size : %s" % len(data_uji))
 
         # Klasifikasi
         test_results = []
@@ -131,9 +131,16 @@ for ratio in list_ratio:
             label_pred.append(result[-1])
 
         akurasi = np.round((jumlah_benar / len(test_results)) * 100, 2)
-        print("Jumlah prediksi benar : %s" % jumlah_benar)
-        print("Jumlah prediksi salah : %s" % jumlah_salah)
-        print("Akurasi : %s" % akurasi)
+        # print("Jumlah prediksi benar : %s" % jumlah_benar)
+        # print("Jumlah prediksi salah : %s" % jumlah_salah)
+        # print("Akurasi : %s" % akurasi)
+
+        prfs = precision_recall_fscore_support(
+            y_true=label_test, y_pred=label_pred, labels=["red", "maroon", "orange", "yellow"])
+        print(prfs)
+
+        acc_score = accuracy_score(y_true=label_test, y_pred=label_pred)
+        print((np.round(acc_score, 4) * 100))
 
         cm = confusion_matrix(y_true=label_test, y_pred=label_pred, labels=[
             "red", "maroon", "orange", "yellow"])
