@@ -48,85 +48,95 @@ def data_master():
     return render_template("data_master.html", data_citra=results)
 
 
-@app.route("/pengujian", methods=['GET', 'POST'])
+@app.route("/pengujian")
 def pengujian():
-    if request.method == 'POST':
-        # db = DBHelper()
-        # resConf = db.table("tb_konfigurasi").findAll()
-        # db.close()
-
-        k_input = int(request.form['k_input'])
-        print("K input : %s" % k_input)
-        # ratio_input = request.form['ratio_input']
-        ratio_input = 0.8
-
-        model = PseudoKNN(k_neighbors=k_input, split_ratio=ratio_input)
-
-        predict_result, jumlah_benar, jumlah_salah, akurasi = model.predict()
-
-        db = DBHelper()
-        predict_result = db.table("tb_pengujian").findAll()
-        db.close()
-
-        data = {
-            "data_citra": predict_result,
-            "data_size": len(predict_result),
-            "nilai_k": k_input,
-            "split_ratio": ratio_input,
-            "jumlah_benar": jumlah_benar,
-            "jumlah_salah": jumlah_salah,
-            "akurasi": np.round(akurasi, 2)
-        }
-        return render_template("pengujian.html", data=data)
-
-    split_ratio = 0.8
-    nilai_K = 5
-
+    # Get data pengujian dengan max akurasi
     db = DBHelper()
-    results = db.table("tb_pengujian").findAll()
+    result_max_akurasi, id_detail_pengujian = db.table(
+        "tb_detail_pengujian").select("*, MAX(akurasi) as max_akurasi").findOne()
     db.close()
 
-    jumlah_benar = 0
-    jumlah_salah = 0
-    for result in results:
-        if result[-2] == result[-1]:
-            jumlah_benar += 1
-        else:
-            jumlah_salah += 1
-    akurasi = (jumlah_benar / len(results)) * 100
+    # Get data uji pada pengujian dengan max akurasi
+    db = DBHelper()
+    data_hasil_pengujian = db.table("tb_pengujian").select(
+        "tb_ekstraksi_ciri.nama_citra, tb_pengujian.jarak_kelas, tb_pengujian.label, tb_pengujian.prediksi").join("tb_ekstraksi_ciri", "tb_ekstraksi_ciri.id", "tb_pengujian.id_citra").where("tb_pengujian.id_detail_pengujian", "%s" % id_detail_pengujian, "=").findAll()
+    db.close()
 
-    resultSize = len(results)
+    resultSize = len(data_hasil_pengujian)
 
     data = {
-        "data_citra": results,
+        "data_citra": data_hasil_pengujian,
         "data_size": resultSize,
-        "nilai_k": nilai_K,
-        "split_ratio": split_ratio,
-        "jumlah_benar": jumlah_benar,
-        "jumlah_salah": jumlah_salah,
-        "akurasi": np.round(akurasi, 2)
+        "nilai_k": result_max_akurasi[2],
+        "split_ratio": result_max_akurasi[1],
+        "akurasi": result_max_akurasi[3]
     }
 
     return render_template("pengujian.html", data=data)
 
 
+@app.route("/result-pengujian", methods=["GET", "POST"])
+def result_pengujian():
+    if request.method == 'POST':
+        k_input = int(request.form['k_input'])
+        ratio_input = float(request.form['split_ratio_input'])
+        # return "%s, %s" % (k_input, ratio_input)
+
+        model = PseudoKNN(k_neighbors=k_input, split_ratio=ratio_input)
+
+        predict_result, akurasi, id_detail_pengujian = model.predict()
+        # return "OKE"
+
+        db = DBHelper()
+        result_pengujian, id_detail = db.table("tb_detail_pengujian").where(
+            "id", "%s" % id_detail_pengujian, "=").findOne()
+        db.close()
+        print(result_pengujian)
+
+        db = DBHelper()
+        result_confmat = db.table("tb_confmat_results").where(
+            "id_detail_pengujian", "%s" % id_detail_pengujian, "=").findAll()
+        db.close()
+        print(result_confmat)
+
+        data = {
+            "data_size": len(predict_result),
+            "result_pengujian": result_pengujian,
+            "result_confmat": result_confmat
+        }
+        return render_template("result_pengujian.html", data=data)
+
+    return redirect(request.url)
+
+
 @app.route("/detail-pengujian")
-def konfigurasi():
+def detail_pengujian():
+    # Ambil data detail pengujian
     db = DBHelper()
-    data_prediksi = db.table("tb_analisis_prediksi").findAll()
+    data_prediksi = db.table("tb_detail_pengujian").findAll()
     db.close()
-    return render_template("detail_pengujian.html", data_prediksi=data_prediksi)
+
+    # Ambil hasil confusion matrix
+    data_confmat = []
+    for res in data_prediksi:
+        db = DBHelper()
+        result_confmat = db.table("tb_confmat_results").where(
+            "id_detail_pengujian", "%s" % res[0], "=").findAll()
+        db.close()
+        data_confmat.append(result_confmat)
+
+    return render_template("detail_pengujian.html", data_prediksi=data_prediksi, data_confmat=data_confmat)
 
 
 @app.route("/process-image", methods=['GET', 'POST'])
 def process_image():
     if request.method == 'POST':
-        # # Check file ada atau tidak dalam request
+        # Check file ada atau tidak dalam request
         if 'citra' not in request.files:
             flash('File not attached in request.')
             return redirect(request.url)
 
-        # # Citra upload
+        # Citra upload
         citra_upload = request.files['citra']
         if citra_upload.filename == '':
             flash('No selected file.')
@@ -134,7 +144,16 @@ def process_image():
 
         data = {}
 
-        k_input = int(request.form["k_input"])
+        db = DBHelper()
+        result, idx = db.table("tb_detail_pengujian").select(
+            "*, MAX(akurasi) as max_akurasi").findOne()
+        db.close()
+        print(result)
+
+        split_ratio = result[1]
+        data["split_ratio"] = split_ratio
+        k_input = result[2]
+        # k_input = int(request.form["k_input"])
         data["nilai_k"] = k_input
 
         # Simpan dan process image
@@ -149,9 +168,10 @@ def process_image():
 
             # Ekstrasi ciri -> RGB dan HSV
             citra_ekstraks_ciri = ekstraksiCiri(filePath)
+            print("Ciri citra :", citra_ekstraks_ciri)
             data["fitur_ekstraksi"] = citra_ekstraks_ciri
 
-            model = PseudoKNN(k_neighbors=k_input)
+            model = PseudoKNN(k_neighbors=k_input, split_ratio=split_ratio)
 
             results, result = model.predictOne(citra_ekstraks_ciri)
             sum_jarak = 0.0

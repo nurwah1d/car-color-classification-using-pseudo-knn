@@ -1,0 +1,158 @@
+{% extends 'layout.html' %}
+{% block title %}Uji Dataset{% endblock %}
+
+
+{% block content %}
+<div class="container pt-7 pt-lg-8">
+  <div class="card mb-4">
+    <div class="card-header border-0">
+      <div class="row align-items-center">
+        <div class="col">
+          <h3 class="mb-0">Hasil Pengujian</h3>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="row mb-4">
+        <div class="col-lg-3 col-sm-6">
+          <div class="alert alert-secondary" role="alert">
+            <div class="row">
+              <div class="col">
+                <h5 class="card-title text-uppercase text-muted mb-0">Citra Uji</h5>
+                <span class="h2 font-weight-bold mb-0">{{ data["data_size"] }}</span>
+              </div>
+              <div class="col-auto">
+                <div class="icon icon-shape bg-gradient-red text-white rounded-circle shadow">
+                  <i class="ni ni-image"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-sm-6">
+          <div class="alert alert-secondary" role="alert">
+            <div class="row">
+              <div class="col">
+                <h5 class="card-title text-uppercase text-muted mb-0">Split Ratio</h5>
+                <span class="h2 font-weight-bold mb-0">{{ data["result_pengujian"][1] }}</span>
+              </div>
+              <div class="col-auto">
+                <div class="icon icon-shape bg-gradient-orange text-white rounded-circle shadow">
+                  <i class="ni ni-key-25"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-sm-6">
+          <div class="alert alert-secondary" role="alert">
+            <div class="row">
+              <div class="col">
+                <h5 class="card-title text-uppercase text-muted mb-0">Nilai K</h5>
+                <span class="h2 font-weight-bold mb-0">{{ data["result_pengujian"][2] }}</span>
+              </div>
+              <div class="col-auto">
+                <div class="icon icon-shape bg-gradient-green text-white rounded-circle shadow">
+                  <i class="ni ni-key-25"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-sm-6">
+          <div class="alert alert-secondary" role="alert">
+            <div class="row">
+              <div class="col">
+                <h5 class="card-title text-uppercase text-muted mb-0">Akurasi</h5>
+                <span class="h2 font-weight-bold mb-0">{{ data["result_pengujian"][3] }} %</span>
+              </div>
+              <div class="col-auto">
+                <div class="icon icon-shape bg-gradient-info text-white rounded-circle shadow">
+                  <i class="ni ni-sound-wave"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- End Row -->
+
+      <h4 class="">Confusion Matrix</h4>
+      <div class="row mb-4">
+        <div class="col-12 col-lg">
+          <img src="{{data['result_pengujian'][4]}}" class="rounded mx-auto" width="100%">
+        </div>
+        <div class="col-12 col-lg mt-2">
+          <table class="table table-sm table-bordered align-items-center table-flush mb-2">
+            <thead>
+              <tr>
+                <th scope="col">Kelas Warna</th>
+                <th scope="col">Precision</th>
+                <th scope="col">Recall</th>
+                <th scope="col">F1-score</th>
+                <th scope="col">Support</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for data_conf in data["result_confmat"] %}
+              <tr>
+                <th scope="row">{{data_conf[1]}}</th>
+                <td>{{data_conf[2]}}</td>
+                <td>{{data_conf[3]}}</td>
+                <td>{{data_conf[4]}}</td>
+                <td>{{data_conf[5]}}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <!-- End ROw -->
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="modalKonfigurasiPengujian" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <form action="/result-pengujian" method="post">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Mulai Pengujian</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="split_ratio_input" class="form-control-label">Masukkan split ratio</label>
+            <input class="form-control" type="text" id="split_ratio_input" name="split_ratio_input"
+              placeholder="Contoh: 0.7, 0.8, 0.9" value="0.8">
+          </div>
+          <div class="form-group">
+            <label for="k_input" class="form-control-label">Masukkan nilai K</label>
+            <input class="form-control" type="text" id="k_input" name="k_input" placeholder="Contoh: 3, 5, 7" value="5">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+          <button type="submit" class="btn btn-primary">Mulai</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block customJS %}
+<script src="{{ url_for('static', filename='js/datatables.min.js') }}"></script>
+<script>
+  $(document).ready(function () {
+    $('#tabel-data-uji').DataTable({
+      "searching": false,
+    });
+  });
+</script>
+{% endblock %}
