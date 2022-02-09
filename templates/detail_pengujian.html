@@ -21,28 +21,30 @@
         </div>
         <div class="col-12 col-lg mb-4">
           <h5>Tabel hasil confusion matrix</h5>
-          <table class="table table-sm table-bordered align-items-center table-flush mb-2">
-            <thead>
-              <tr>
-                <th scope="col">Kelas Warna</th>
-                <th scope="col">Precision</th>
-                <th scope="col">Recall</th>
-                <th scope="col">F1-score</th>
-                <th scope="col">Support</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for data_conf in data_confmat[loop.index0] %}
-              <tr>
-                <th scope="row">{{data_conf[1]}}</th>
-                <td>{{data_conf[2]}}</td>
-                <td>{{data_conf[3]}}</td>
-                <td>{{data_conf[4]}}</td>
-                <td>{{data_conf[5]}}</td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered align-items-center table-flush mb-2">
+              <thead>
+                <tr>
+                  <th scope="col">Kelas Warna</th>
+                  <th scope="col">Precision</th>
+                  <th scope="col">Recall</th>
+                  <th scope="col">F1-score</th>
+                  <th scope="col">Support</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for data_conf in data_confmat[loop.index0] %}
+                <tr>
+                  <th scope="row">{{data_conf[1]}}</th>
+                  <td>{{data_conf[2]}}</td>
+                  <td>{{data_conf[3]}}</td>
+                  <td>{{data_conf[4]}}</td>
+                  <td>{{data_conf[5]}}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
           <p>Akurasi: <span class="badge badge-primary">{{row[3]}}%</span></p>
         </div>
       </div>
