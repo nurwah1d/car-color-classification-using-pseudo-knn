@@ -1,6 +1,6 @@
 import os
 import numpy as np
-from flask import Flask, render_template, request, flash, redirect, url_for
+from flask import Flask, render_template, request, flash, redirect, Markup
 from werkzeug.utils import secure_filename
 from database_helper import DBHelper
 from pnn import PseudoKNN
@@ -11,7 +11,9 @@ UPLOAD_FOLDER = os.path.join('static', 'upload_images')
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
 
 app = Flask(__name__)
+app.secret_key = 'appError'
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+app.config['SESSION_TYPE'] = 'filesystem'
 
 
 def allowed_file(filename):
@@ -133,13 +135,15 @@ def process_image():
     if request.method == 'POST':
         # Check file ada atau tidak dalam request
         if 'citra' not in request.files:
-            flash('File not attached in request.')
+            flash(
+                Markup('<strong>Sorry!</strong> File not attached in request.'), 'appError')
+            # flash('File not attached in request.')
             return redirect(request.url)
 
         # Citra upload
         citra_upload = request.files['citra']
         if citra_upload.filename == '':
-            flash('No selected file.')
+            flash(Markup('<strong>File error!</strong> No selected file.'), 'appError')
             return redirect(request.url)
 
         data = {}
@@ -183,9 +187,13 @@ def process_image():
             data["results"] = results
             data["result"] = result
             data["progres_value"] = progres_value
+        else:
+            flash(
+                Markup('<strong>File error!</strong> File is not an image.'), 'appError')
+            return redirect(request.url)
 
+        # Route to result process
         return render_template("result_process.html", data=data)
-
     return redirect('/')
 
 

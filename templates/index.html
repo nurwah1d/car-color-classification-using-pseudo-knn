@@ -30,11 +30,18 @@
           <div class="text-center mb-4">
             <p>Please, add an image first.</p>
           </div>
-
+          {% with pageError = get_flashed_messages(category_filter=["appError"]) %}
+          {% if pageError %}
+          <div class="alert text-danger" style="background-color: #fdd1da; border-color: none;" role="alert">
+            {% for msg in pageError %}
+            {{ msg }}
+            {% endfor %}
+          </div>
+          {% endif %}
           <form action="/process-image" method="POST" enctype="multipart/form-data">
             <div class="form-group">
               <label for="citra" class="form-control-label">Pilih citra masukan</label>
-              <input type="file" name="citra" id="citra" class="form-control">
+              <input type="file" name="citra" id="citra" class="form-control {% if pageError %}is-invalid{% endif %}">
             </div>
 
             <!-- <div class="form-group mb-3">
@@ -46,7 +53,7 @@
               <input type="submit" class="btn btn-primary mb-4 mt-2"></input>
             </div>
           </form>
-
+          {% endwith %}
         </div>
       </div>
     </div>

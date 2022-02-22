@@ -158,19 +158,21 @@
           <h5 class="modal-title" id="exampleModalLabel">Mulai Pengujian</h5>
         </div>
         <div class="modal-body">
-          <div class="form-group">
+          <div class="form-group" id="fieldSplitRatio">
             <label for="split_ratio_input" class="form-control-label">Masukkan split ratio</label>
             <input class="form-control" type="text" id="split_ratio_input" name="split_ratio_input"
               placeholder="Contoh: 0.7, 0.8, 0.9" value="0.8">
+            <small id="fbSplit" class="invalid-feedback">Input parameter tidak valid.</small>
           </div>
-          <div class="form-group">
+          <div class="form-group" id="fieldK">
             <label for="k_input" class="form-control-label">Masukkan nilai K</label>
             <input class="form-control" type="text" id="k_input" name="k_input" placeholder="Contoh: 3, 5, 7" value="5">
+            <small id="fbK" class="invalid-feedback">Input parameter tidak valid.</small>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
-          <button type="submit" class="btn btn-primary">Mulai</button>
+          <button id="btn-start-pengujian" type="submit" class="btn btn-primary">Mulai</button>
         </div>
       </form>
     </div>
@@ -181,11 +183,12 @@
 
 {% block customJS %}
 <script src="{{ url_for('static', filename='js/datatables.min.js') }}"></script>
-<script>
+<!-- <script>
   $(document).ready(function () {
     $('#tabel-data-uji').DataTable({
       "searching": false,
     });
   });
-</script>
+</script> -->
+<script src="{{ url_for('static', filename='js/page-custom.js') }}"></script>
 {% endblock %}
